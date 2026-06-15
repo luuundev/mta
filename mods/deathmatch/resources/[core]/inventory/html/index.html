@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Van Canh City - Inventory</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="overlay" class="overlay hidden">
+    <div class="inv-window">
+        <!-- HEADER -->
+        <div class="inv-header">
+            <div class="inv-title">
+                <span class="inv-title-icon">🎒</span>
+                INVENTORY
+            </div>
+            <div class="inv-player-info">
+                <div class="inv-stat">
+                    <div class="inv-stat-val" id="hdr-money">$0</div>
+                    <div class="inv-stat-lbl">TIỀN</div>
+                </div>
+                <div class="inv-weight">
+                    <span id="weight-text">0/30 kg</span>
+                    <div class="weight-bar">
+                        <div class="weight-fill" id="weight-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="close-btn" id="btn-close-custom">✕</div>
+        </div>
+
+        <!-- TABS -->
+        <div class="inv-tabs">
+            <div class="inv-tab active" data-cat="all">TẤT CẢ</div>
+            <div class="inv-tab" data-cat="food">🍖 ĐỒ ĂN</div>
+            <div class="inv-tab" data-cat="weapon">⚔ VŨ KHÍ</div>
+            <div class="inv-tab" data-cat="medical">💊 Y TẾ</div>
+            <div class="inv-tab" data-cat="misc">📦 KHÁC</div>
+        </div>
+
+        <!-- BODY -->
+        <div class="inv-body">
+            <div class="inv-grid-area" id="grid-area">
+                <!-- Grid 6x4 (24 slots) sẽ được JS render -->
+            </div>
+
+            <!-- DETAIL PANEL -->
+            <div class="inv-detail">
+                <div class="detail-empty" id="detail-empty">
+                    <div class="detail-empty-icon">🎒</div>
+                    <div>Chọn vật phẩm</div>
+                </div>
+                <div class="detail-content" id="detail-content" style="display:none">
+                    <div class="detail-icon" id="d-icon">🍗</div>
+                    <div class="detail-name" id="d-name">Tên vật phẩm</div>
+                    <div class="detail-rarity" id="d-rarity">-</div>
+                    <div class="detail-divider"></div>
+                    <div class="detail-desc" id="d-desc">Mô tả vật phẩm.</div>
+                    <div class="detail-stats" id="d-stats"></div>
+                    <div class="detail-divider"></div>
+                    <div class="detail-qty-row">
+                        <div class="qty-btn" id="qty-minus">−</div>
+                        <div class="qty-display" id="d-qty">1</div>
+                        <div class="qty-btn" id="qty-plus">+</div>
+                    </div>
+                </div>
+                <div class="detail-actions" id="detail-actions" style="display:none">
+                    <button class="btn-use" id="btn-use-custom">✅ SỬ DỤNG</button>
+                    <button class="btn-drop" id="btn-drop-custom">🗑 VỨT BỎ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -315,3 +315,16 @@ addEventHandler("vehicle:radio", root, function()
         outputChatBox("#FF4444Radio đã tắt.", source, 255, 255, 255, true)
     end
 end)
+
+-- Xử lý bộ điều phối lệnh từ Help System (Dispatcher)
+addEvent("vcc_vehicle:triggerCommand", true)
+addEventHandler("vcc_vehicle:triggerCommand", root, function(cmdName)
+    if not client then return end
+    
+    -- Chuyển tiếp event thành lệnh command tương ứng
+    if cmdName == "seatbelt" then
+        executeCommandHandler("seatbelt", client)
+    elseif cmdName == "engine" or cmdName == "lock" or cmdName == "unlock" or cmdName == "hood" or cmdName == "trunk" or cmdName == "lights" then
+        executeCommandHandler(cmdName, client)
+    end
+end)

@@ -1,255 +1,173 @@
 function getDB()
+    local mysql = getResourceFromName("mysql")
 
-    local mysql =
-        getResourceFromName("mysql")
-
-    if mysql and
-       getResourceState(mysql) == "running" then
-
+    if mysql and getResourceState(mysql) == "running" then
         return exports.mysql:getConnection()
-
     end
 
     return false
 end
 
-addEventHandler(
-    "onResourceStart",
-    resourceRoot,
-    function()
 
-        local db = getDB()
+addEventHandler("onResourceStart", resourceRoot, function()
 
-        if not db then
-            return
-        end
+    local db = getDB()
+    if not db then return end
 
-        dbExec(db,[[
-            CREATE TABLE IF NOT EXISTS characters (
+    dbExec(db, [[
+        CREATE TABLE IF NOT EXISTS characters (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            account_id INT NOT NULL UNIQUE,
+            char_name VARCHAR(64),
 
-                id INT AUTO_INCREMENT PRIMARY KEY,
+            pos_x FLOAT DEFAULT 1715.28,
+            pos_y FLOAT DEFAULT 1299.01,
+            pos_z FLOAT DEFAULT 10.8279,
+            pos_rot FLOAT DEFAULT 271.935,
 
-                account_id INT NOT NULL UNIQUE,
+            health FLOAT DEFAULT 100,
+            armor FLOAT DEFAULT 0,
+            playtime INT DEFAULT 0,
+            last_login DATETIME NULL,
 
-                char_name VARCHAR(64),
+            skin INT DEFAULT 0,
+            cash INT DEFAULT 5000,
 
-                pos_x FLOAT DEFAULT 1715.28,
-                pos_y FLOAT DEFAULT 1299.01,
-                pos_z FLOAT DEFAULT 10.8279,
-
-                rot FLOAT DEFAULT 271.935,
-
-                skin INT DEFAULT 0,
-
-                cash INT DEFAULT 5000,
-
-                interior INT DEFAULT 0,
-                dimension INT DEFAULT 0
-
-            )
-        ]])
-
-        outputDebugString(
-            "[CHARACTER] System loaded."
+            interior INT DEFAULT 0,
+            dimension INT DEFAULT 0
         )
-    end
-)
+    ]])
+
+    outputDebugString("[CHARACTER] System loaded.")
+end)
+
 
 function loadPlayerCharacter(player, accountID, charName)
 
     local db = getDB()
+    if not db then return false end
 
-    if not db then
-        return false
-    end
+    setElementFrozen(player, true)
+    fadeCamera(player, false)
+    setElementData(player, "loading:character", true)
 
-    fadeCamera(player,false)
+    dbQuery(function(qh)
 
-    dbQuery(
-        function(qh)
+        local result = dbPoll(qh, -1)
+        if not result then return end
 
-            local result =
-                dbPoll(qh,0)
+        -- CREATE IF NOT EXISTS
+        if #result == 0 then
+            dbExec(db,
+                "INSERT INTO characters (account_id, char_name, last_login) VALUES (?, ?, NOW())",
+                accountID, charName
+            )
 
-            if not result or #result == 0 then
+            result = dbPoll(dbQuery(db,
+                "SELECT * FROM characters WHERE account_id=? LIMIT 1",
+                accountID
+            ), -1)
+        end
 
-                dbExec(
-                    db,
-                    [[
-                    INSERT INTO characters
-                    (account_id,char_name)
-                    VALUES (?,?)
-                    ]],
-                    accountID,
-                    charName
-                )
+        local char = result[1]
+        if not char then return end
 
-                local q =
-                    dbQuery(
-                        db,
-                        "SELECT * FROM characters WHERE account_id=? LIMIT 1",
-                        accountID
-                    )
+        setElementData(player, "char:id", char.id)
+        setElementData(player, "account:id", accountID)
+        setElementData(player, "char:playtime", char.playtime or 0)
 
-                local data =
-                    dbPoll(q,-1)
+        setElementData(player, "char:data", char)
 
-                if not data or #data == 0 then
-                    return
-                end
+        spawnPlayer(player,
+            char.pos_x, char.pos_y, char.pos_z,
+            char.pos_rot,
+            char.skin,
+            char.interior,
+            char.dimension
+        )
 
-                local char =
-                    data[1]
+        setElementHealth(player, char.health or 100)
+        setPedArmor(player, char.armor or 0)
 
-                setElementData(
-                    player,
-                    "char:id",
-                    char.id
-                )
+        exports.money:setMoney(player, char.cash or 5000)
 
-                setElementData(
-                    player,
-                    "account:id",
-                    accountID
-                )
+        dbExec(db, "UPDATE characters SET last_login=NOW() WHERE id=?", char.id)
 
-                spawnPlayer(
-                    player,
-                    1715.28,
-                    1299.01,
-                    10.8279,
-                    271.935,
-                    0
-                )
+        setCameraTarget(player, player)
+        fadeCamera(player, true)
 
-                setPlayerMoney(player,5000)
+        setElementFrozen(player, false)
+        setElementData(player, "loading:character", false)
 
-                outputChatBox(
-                    "#00FF00[VanCanhCity] Tạo nhân vật thành công!",
-                    player,
-                    255,255,255,true
-                )
+        outputDebugString("[CHARACTER] Loaded: "..getPlayerName(player))
 
-            else
-
-                local char =
-                    result[1]
-
-                setElementData(
-                    player,
-                    "char:id",
-                    char.id
-                )
-
-                setElementData(
-                    player,
-                    "account:id",
-                    accountID
-                )
-
-                spawnPlayer(
-                    player,
-                    char.pos_x,
-                    char.pos_y,
-                    char.pos_z,
-                    char.rot,
-                    char.skin,
-                    char.interior,
-                    char.dimension
-                )
-
-                setPlayerMoney(
-                    player,
-                    char.cash
-                )
-
-                outputChatBox(
-                    "#00FF00[VanCanhCity] Chào mừng quay trở lại!",
-                    player,
-                    255,255,255,true
-                )
-            end
-
-            setCameraTarget(player,player)
-
-            fadeCamera(player,true)
-
-        end,
-        db,
-        "SELECT * FROM characters WHERE account_id=? LIMIT 1",
-        accountID
-    )
+    end, db, "SELECT * FROM characters WHERE account_id=? LIMIT 1", accountID)
 
     return true
 end
 
+
 function saveCharacter(player)
 
-    local accountID =
-        getElementData(player,"account:id")
-
-    if not accountID then
-        return
-    end
+    local accountID = getElementData(player, "account:id")
+    if not accountID then return end
 
     local db = getDB()
+    if not db then return end
 
-    if not db then
-        return
-    end
+    local x,y,z = getElementPosition(player)
+    local _,_,rot = getElementRotation(player)
 
-    local x,y,z =
-        getElementPosition(player)
-
-    local _,_,rot =
-        getElementRotation(player)
-
-    dbExec(
-        db,
-        [[
-        UPDATE characters
-        SET
+    dbExec(db, [[
+        UPDATE characters SET
             pos_x=?,
             pos_y=?,
             pos_z=?,
-            rot=?,
+            pos_rot=?,
             skin=?,
             cash=?,
+            health=?,
+            armor=?,
+            playtime=?,
             interior=?,
             dimension=?
         WHERE account_id=?
-        ]],
+    ]],
         x,y,z,
         rot,
         getElementModel(player),
-        getPlayerMoney(player),
+        exports.money:getMoney(player) or 0,
+        getElementHealth(player),
+        getPedArmor(player),
+        getElementData(player, "char:playtime") or 0,
         getElementInterior(player),
         getElementDimension(player),
         accountID
     )
+
+    outputDebugString("[CHARACTER] Saved: "..getPlayerName(player))
 end
 
-addEventHandler(
-    "onPlayerQuit",
-    root,
-    function()
 
-        saveCharacter(source)
+addEventHandler("onPlayerQuit", root, function()
+    saveCharacter(source)
+end)
 
+
+addEventHandler("onResourceStop", resourceRoot, function()
+    for _, player in ipairs(getElementsByType("player")) do
+        saveCharacter(player)
     end
-)
+end)
 
-addEventHandler(
-    "onResourceStop",
-    resourceRoot,
-    function()
 
-        for _,player in ipairs(
-            getElementsByType("player")
-        ) do
+setTimer(function()
+    for _, player in ipairs(getElementsByType("player")) do
 
-            saveCharacter(player)
-
+        if not getElementData(player, "loading:character") then
+            local playtime = getElementData(player, "char:playtime") or 0
+            setElementData(player, "char:playtime", playtime + 1)
         end
+
     end
-)
+end, 60000, 0)

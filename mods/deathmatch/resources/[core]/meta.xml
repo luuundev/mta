@@ -1,0 +1,29 @@
+<meta>
+    <info author="VanCanhCity" type="script" name="VCC Core System" version="1.0.0" />
+
+    <!-- Scripts -->
+    <script src="core.lua" type="server" />
+    <script src="money.lua" type="server" />
+    <script src="inventory.lua" type="server" />
+    <script src="character.lua" type="server" />
+
+    <!-- Core -->
+    <export function="isReady" type="server" />
+
+    <!-- Money -->
+    <export function="getMoney" type="server" />
+    <export function="setMoney" type="server" />
+    <export function="giveMoney" type="server" />
+    <export function="takeMoney" type="server" />
+    <export function="hasMoney" type="server" />
+
+    <!-- Inventory -->
+    <export function="getInventory" type="server" />
+    <export function="addItem" type="server" />
+    <export function="removeItem" type="server" />
+    <export function="hasItem" type="server" />
+
+    <!-- Character -->
+    <export function="loadCharacter" type="server" />
+    <export function="saveCharacter" type="server" />
+</meta>

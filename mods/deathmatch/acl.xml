@@ -15,7 +15,7 @@
         <acl name="Moderator"></acl>
         <acl name="SuperModerator"></acl>
     </group>
-  <group name="Admin">
+    <group name="Admin">
         <acl name="Moderator"></acl>
         <acl name="SuperModerator"></acl>
         <acl name="Admin"></acl>
@@ -24,17 +24,14 @@
         <object name="resource.admin2"></object>
         <object name="resource.webadmin"></object>
         <object name="resource.acpanel"></object>
-        
-        <object name="resource.inventory" />
-        <object name="resource.vehicle_system" />
-        <object name="resource.login_ui" />
-        <object name="resource.help_system" />
+        <object name="resource.inventory"></object>
+        <object name="resource.vehicle_system"></object>
+        <object name="resource.login_ui"></object>
+        <object name="resource.help_system"></object>
         <object name="resource.account"></object>
         <object name="resource.character"></object>
         <object name="resource.vehicle"></object>
         <object name="resource.chat"></object>
-    </group> <group name="Console">
-        <acl name="Moderator"></acl>
     </group>
     <group name="Console">
         <acl name="Moderator"></acl>
@@ -106,7 +103,7 @@
         <right name="command.aclrequest" access="false"></right>
         <right name="command.authserial" access="false"></right>
         <right name="command.reloadacl" access="false"></right>
-        <right name="function.executeCommandHandler" access="false"></right>
+        <right name="function.executeCommandHandler" access="true"></right>
         <right name="function.setPlayerMuted" access="false"></right>
         <right name="function.addAccount" access="false"></right>
         <right name="function.addBan" access="false"></right>
@@ -117,7 +114,6 @@
         <right name="function.removeBan" access="false"></right>
         <right name="function.removeAccount" access="false"></right>
         <right name="function.setAccountName" access="false"></right>
-        <right name="function.executeCommandHandler" access="true" />
         <right name="function.setAccountPassword" access="false"></right>
         <right name="function.setAccountSerial" access="false"></right>
         <right name="function.kickPlayer" access="false"></right>

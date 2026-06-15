@@ -1,0 +1,9 @@
+<meta>
+    <script src="server.lua" type="server"/>
+
+    <export function="getMoney" type="server"/>
+    <export function="setMoney" type="server"/>
+    <export function="giveMoney" type="server"/>
+    <export function="takeMoney" type="server"/>
+    <export function="hasMoney" type="server"/>
+</meta>
